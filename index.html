@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Lettre Surprise Ultime 💌</title>
+<style>
+body {
+  margin: 0;
+  background: #ffe6ee;
+  font-family: 'Georgia', serif;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ===== LETTRE ===== */
+.letter {
+  width: 700px;
+  height: 550px;
+  background: linear-gradient(160deg, #fffdfb, #fff1f6);
+  border-radius: 14px;
+  box-shadow: 0 28px 50px rgba(0,0,0,0.25);
+  position: relative;
+  cursor: pointer;
+  animation: float 5s ease-in-out infinite;
+  overflow: hidden;
+}
+
+.letter::before,
+.letter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  border-radius: 14px;
+  z-index: -1;
+}
+.letter::before { transform: rotate(-1.2deg); top: 9px; left: -9px; opacity: 0.45; }
+.letter::after { transform: rotate(1.2deg); top: -9px; left: 9px; opacity: 0.45; }
+
+.flap {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 56%;
+  background: linear-gradient(160deg, #fff8fb, #ffe1ec);
+  clip-path: polygon(0 0, 100% 0, 50% 68%);
+  z-index: 3;
+}
+
+.letter-text {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 2.2rem;
+  color: #ff4d88;
+  text-align: center;
+  padding: 40px;
+}
+.to { font-size: 1.6rem; margin-bottom: 12px; }
+
+.fold {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 49%, rgba(0,0,0,0.05) 50%, transparent 51%);
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+  100% { transform: translateY(0); }
+}
+
+/* ===== BLOCS INTERACTIFS ===== */
+.section {
+  display: none;
+  text-align: center;
+  margin-top: 40px;
+  font-size: 24px;
+}
+
+button {
+  padding: 14px 28px;
+  margin: 12px;
+  font-size: 1.3rem;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+}
+
+.yes { background: #ff4d88; color: white; }
+.no { background: #ffd1dc; }
+
+.progress {
+  width: 100%;
+  height: 16px;
+  background: #eee;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 20px;
+}
+.bar {
+  height: 100%;
+  width: 0%;
+  background: #ff4d88;
+  transition: width 0.5s;
+}
+
+/* ===== FINAL ===== */
+.final {
+  font-size: 4rem;
+  color: #ff2f77;
+  font-weight: bold;
+  text-align: center;
+  animation: pulse 1.2s infinite;
+}
+
+/* Cœurs */
+.heart {
+  position: fixed;
+  top: -20px;
+  font-size: 28px;
+  animation: fall linear forwards;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+@keyframes pulse {
+  0%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+  100%{transform:scale(1)}
+}
+
+/* BOUTONS FINAUX */
+.final-btn {
+  padding: 16px 28px;
+  font-size: 1.3rem;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  background: #ff4d88;
+  color: white;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+}
+.final-btn .arrow {
+  font-size: 1.4rem;
+  margin-left: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="letter" class="letter" onclick="letterClick()">
+  <div class="flap"></div>
+  <div class="letter-text" id="letterText">
+    <div class="to">Pour Estelle Charbonnaz ❤️</div>
+    Je crois que c'est pour toi 💌
+  </div>
+  <div class="fold"></div>
+</div>
+
+<div id="choice" class="section">
+  <p style="font-size:24px;">Un petit cadeau rien que pour toi 😏</p>
+  <button onclick="continueStory()">Continuer 💖</button>
+  <button onclick="refuseStory()">Refuser pour voir 👀</button>
+  <p id="choiceText" style="color:#ff2f77;font-weight:bold;"></p>
+</div>
+
+<div id="challenge" class="section">
+  <p style="font-size:24px;">Avant de continuer… Clique sur le 💗 pour voir ton instinct 😌</p>
+  <div>
+    <span onclick="wrong()">💗</span>
+    <span onclick="right()">💗</span>
+    <span onclick="wrong()">💗</span>
+  </div>
+  <p id="hint"></p>
+</div>
+
+<div id="loading" class="section">
+  <p style="font-size:24px;">Chargement des mes sentiments… ❤️</p>
+  <div class="progress"><div id="loadBar" class="bar"></div></div>
+</div>
+
+<div id="photoPause" class="section">
+  <img src="photo.jpg.jpg" style="max-width:300px;border-radius:15px;">
+  <p style="font-size:24px;margin-top:15px;">J'interromps le chargement, ça te dis de refaire gros bébé cadum ce soir mdrrr ? ❤️</p>
+  <button class="yes" onclick="photoYes()">Oui 💖</button>
+  <button class="no" onclick="photoNo()">Non 🙄</button>
+  <p id="photoMsg"></p>
+</div>
+
+<div id="question" class="section">
+  <p style="font-size:60px;font-weight:bold;color:#ff2f77;">💗 Veux-tu être ma Valentine ? 💗</p>
+  <button id="yesBtn" class="yes" onclick="yesClick()">Oui 💖</button>
+  <button id="noBtn" class="no" onclick="noClick()">Non 🙄</button>
+  <p id="msg"></p>
+</div>
+
+<div id="final" class="section">
+  <div class="final">LET’S GOOO 💖<br>JE T’AIME<br>ON SE RETROUVE CE SOIR 😏🔥</div>
+  <div id="finalButtons" style="display:none;">
+    <div style="position: fixed; top: 20px; left: 20px;">
+      <button id="btn1" class="final-btn" onclick="showText('btn1','Pour la meilleure copine au monde 💕… tu sais que je t’adore et que tu es unique 😘')">
+        Clic ici 💖 <span class="arrow">⬆️</span>
+      </button>
+    </div>
+    <div style="position: fixed; bottom: 20px; right: 20px;">
+      <button id="btn2" class="final-btn" onclick="showText('btn2','Je te conseille de vite rentrer chez toi pour voir ce qui t’attend 😏')">
+        Clic ici 🛵 <span class="arrow">⬆️</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* SCRIPT IDENTIQUE À TON ORIGINAL — RIEN MODIFIÉ */
+let letterClicks = 0;
+let step = 0;
+let loadingInterval;
+let w = 0;
+let paused = false;
+
+let yesScale = 1;
+let noScale = 1;
+
+function letterClick(){
+  letterClicks++;
+  if(letterClicks===1){
+    letterText.innerHTML = '<div class="to">Pour Estelle Charbonnaz ❤️</div>Oui toi là 👀💗';
+  } else {
+    letter.style.display='none';
+    choice.style.display='block';
+  }
+}
+
+function continueStory(){
+  choice.style.display='none';
+  challenge.style.display='block';
+}
+
+function refuseStory(){
+  choiceText.innerText = "ON refuse jamais un cadeau 😘";
+}
+
+function wrong(){ hint.innerText="Hmm… pas celui-là 😏"; }
+
+function right(){
+  challenge.style.display='none';
+  loading.style.display='block';
+
+  loadingInterval = setInterval(()=>{
+    if(paused) return;
+    w+=2;
+    loadBar.style.width=w+"%";
+
+    if(w===50){
+      paused = true;
+      loading.style.display='none';
+      photoPause.style.display='block';
+    }
+
+    if(w>=100){
+      clearInterval(loadingInterval);
+      loading.style.display='none';
+      question.style.display='block';
+    }
+  },600);
+}
+
+function photoYes(){
+  photoPause.style.display='none';
+  paused = false;
+  loading.style.display='block';
+}
+function photoNo(){
+  photoMsg.innerText = "Pas le choix 😏";
+}
+
+function yesClick(){
+  question.style.display='none';
+  final.style.display='block';
+  rainHearts();
+  finalButtons.style.display='block';
+}
+
+function noClick(){
+  step++;
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn  = document.getElementById("noBtn");
+
+  const texts = [
+    "Hmm… réfléchis bien 😏",
+    "Le OUI a l’air sympa non ? 😈",
+    "Bon… je te laisse plus trop le choix 😘"
+  ];
+  msg.innerText = texts[step-1] || "";
+
+  yesScale += 0.35;
+  noScale -= 0.25;
+
+  yesBtn.style.transform = `scale(${yesScale})`;
+  noBtn.style.transform = `scale(${Math.max(noScale, 0.2)})`;
+
+  if(step >= 4){
+    noBtn.disabled = true;
+    noBtn.style.opacity = "0.3";
+    noBtn.style.cursor = "not-allowed";
+  }
+}
+
+function rainHearts(){
+  setInterval(()=>{
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerText="💗";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(20+Math.random()*30)+"px";
+    h.style.animationDuration=(3+Math.random()*3)+"s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+  },200);
+}
+
+function showText(id,text){
+  document.getElementById(id).outerHTML =
+    `<p style="font-size:1.5rem;color:#ff2f77;font-weight:bold;">${text}</p>`;
+}
+</script>
+
+</body>
+</html>
